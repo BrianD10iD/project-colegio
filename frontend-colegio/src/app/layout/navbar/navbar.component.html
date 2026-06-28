@@ -1,0 +1,75 @@
+<header class="navbar-header" role="banner">
+  <div class="navbar-inner">
+    <div class="navbar-start">
+      <button
+        type="button"
+        class="navbar-menu-btn"
+        aria-label="Colapsar o expandir menú lateral"
+        [attr.aria-expanded]="!sidebar.collapsed()"
+        (click)="onToggleSidebar()"
+      >
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+
+      @if (pageHeader(); as header) {
+        <div class="navbar-page-head">
+          <h1 class="navbar-page-head__title">{{ header.title }}</h1>
+          <p class="navbar-page-head__subtitle">{{ header.subtitle }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="navbar-actions">
+      <div class="navbar-profile" #profileMenuHost>
+        <button
+          type="button"
+          class="navbar-profile-trigger"
+          [attr.aria-expanded]="profileOpen()"
+          aria-haspopup="menu"
+          aria-label="Perfil de usuario"
+          (click)="onToggleProfile($event)"
+        >
+          <span class="navbar-profile-trigger__avatar">
+            <i class="bi bi-person-fill" aria-hidden="true"></i>
+          </span>
+          <span class="navbar-profile-trigger__info">
+            <span class="navbar-profile-trigger__name">{{ userDisplayName() }}</span>
+            <span class="navbar-profile-trigger__role">{{ userRoleLabel() }}</span>
+          </span>
+          <i class="bi bi-chevron-down navbar-profile-trigger__chevron" aria-hidden="true"></i>
+        </button>
+
+        <div
+          class="navbar-profile-menu"
+          role="menu"
+          aria-label="Perfil de usuario"
+          [class.navbar-profile-menu--open]="profileOpen()"
+        >
+          <div class="navbar-profile-menu__header">
+            <div class="navbar-profile-menu__avatar">
+              <i class="bi bi-person-fill" aria-hidden="true"></i>
+            </div>
+            <div class="navbar-profile-menu__info">
+              <div class="navbar-profile-menu__name">{{ userDisplayName() }}</div>
+              <div class="navbar-profile-menu__role">{{ userRoleLabel() }}</div>
+            </div>
+          </div>
+
+          <div class="navbar-profile-menu__divider"></div>
+
+          <div class="navbar-profile-menu__actions">
+            <button
+              type="button"
+              class="navbar-menu-item navbar-menu-item--danger btn-with-icon"
+              role="menuitem"
+              (click)="logout()"
+            >
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

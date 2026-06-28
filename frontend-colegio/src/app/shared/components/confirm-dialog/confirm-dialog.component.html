@@ -1,0 +1,46 @@
+@if (open()) {
+  <div class="confirm-dialog-backdrop" role="presentation">
+    <div
+      class="confirm-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titleId"
+      [attr.aria-describedby]="messageId"
+    >
+      <header class="confirm-dialog__header">
+        <h2 class="confirm-dialog__title" [id]="titleId">{{ title() }}</h2>
+        <button
+          type="button"
+          class="confirm-dialog__close"
+          [attr.aria-label]="closeLabel()"
+          (click)="closed.emit()"
+        >
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="confirm-dialog__body">
+        <div class="confirm-dialog__content">
+          <span class="confirm-dialog__icon" aria-hidden="true">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </span>
+          <p class="confirm-dialog__message" [id]="messageId">{{ message() }}</p>
+        </div>
+
+        <footer class="confirm-dialog__footer">
+          <button type="button" class="confirm-dialog__btn confirm-dialog__btn--cancel" (click)="closed.emit()">
+            {{ cancelLabel() }}
+          </button>
+          <button
+            type="button"
+            class="confirm-dialog__btn confirm-dialog__btn--confirm"
+            [disabled]="confirmDisabled()"
+            (click)="confirmed.emit()"
+          >
+            {{ confirmLabel() }}
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+}

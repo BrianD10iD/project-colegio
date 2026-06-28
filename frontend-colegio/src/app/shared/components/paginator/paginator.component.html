@@ -1,0 +1,44 @@
+<nav class="paginator" aria-label="Paginación">
+  <div class="paginator__info">
+    <span class="paginator__range">{{ rangeLabel() }}</span>
+    @if (showSizeSelector()) {
+      <label class="paginator__size">
+        <span>Por página</span>
+        <select
+          class="form-select form-select-sm"
+          [value]="size()"
+          (change)="onSizeChange($any($event.target).value)"
+          aria-label="Registros por página"
+        >
+          @for (option of pageSizeOptions(); track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </label>
+    } @else {
+      <span class="paginator__size-fixed">{{ size() }} por página</span>
+    }
+  </div>
+
+  <div class="paginator__controls">
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm paginator__btn"
+      [disabled]="first()"
+      (click)="goPrevious()"
+      aria-label="Página anterior"
+    >
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <span class="paginator__page">{{ currentPageLabel() }}</span>
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm paginator__btn"
+      [disabled]="last()"
+      (click)="goNext()"
+      aria-label="Página siguiente"
+    >
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+</nav>

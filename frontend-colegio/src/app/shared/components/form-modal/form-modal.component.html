@@ -1,0 +1,27 @@
+@if (open()) {
+  <div class="form-modal-backdrop" role="presentation">
+    <div
+      class="form-modal"
+      [class.form-modal--tall]="size() === 'tall'"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titleId"
+    >
+      <header class="form-modal__header">
+        <h2 class="form-modal__title" [id]="titleId">{{ title() }}</h2>
+        <button
+          type="button"
+          class="form-modal__close"
+          [attr.aria-label]="closeLabel()"
+          (click)="closed.emit()"
+        >
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="form-modal__body">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}

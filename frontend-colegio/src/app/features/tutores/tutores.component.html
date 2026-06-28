@@ -1,0 +1,141 @@
+<app-page-shell>
+  <section class="entity-page">
+    <div class="page-actions">
+      <button type="button" class="btn btn-rgfm-primary btn-sm btn-with-icon" (click)="openNew()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nuevo
+      </button>
+    </div>
+
+    <div class="entity-data">
+      <div class="data-panel">
+        <div class="data-table-wrap">
+          <table class="table data-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>DNI</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Parentesco</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of pagedItems(); track item.codigo ?? item.id) {
+                <tr>
+                  <td>{{ item.codigo || '—' }}</td>
+                  <td>{{ item.nombres }}</td>
+                  <td>{{ item.apellidos }}</td>
+                  <td>{{ item.dni }}</td>
+                  <td>{{ item.telefono }}</td>
+                  <td>{{ item.email }}</td>
+                  <td>{{ item.parentesco }}</td>
+                  <td class="col-actions">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(item)">Editar</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="openDeleteDialog(item)">Eliminar</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="empty-row" colspan="8">No hay tutores registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <app-paginator
+        [page]="pagination.page()"
+        [size]="pagination.size()"
+        [totalElements]="pagination.totalElements()"
+        [totalPages]="pagination.totalPages()"
+        [first]="pagination.first()"
+        [last]="pagination.last()"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+  </section>
+
+  <app-form-modal
+    [open]="modalOpen()"
+    [title]="editId() ? 'Editar tutor' : 'Nuevo tutor'"
+    (closed)="closeModal()"
+  >
+    <form class="form-modal-form" (ngSubmit)="save()">
+      <div class="form-modal__group">
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="tutor-nombres">Nombres</label>
+            <input id="tutor-nombres" class="form-control" [(ngModel)]="form.nombres" name="nombres" required />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="tutor-apellidos">Apellidos</label>
+            <input id="tutor-apellidos" class="form-control" [(ngModel)]="form.apellidos" name="apellidos" required />
+          </div>
+        </div>
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="tutor-dni">DNI</label>
+            <input
+              id="tutor-dni"
+              class="form-control"
+              [ngModel]="form.dni"
+              (ngModelChange)="form.dni = limitDigits($event, DNI_LENGTH)"
+              name="dni"
+              inputmode="numeric"
+              [attr.maxlength]="DNI_LENGTH"
+              required
+            />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="tutor-telefono">Teléfono</label>
+            <input
+              id="tutor-telefono"
+              class="form-control"
+              [ngModel]="form.telefono"
+              (ngModelChange)="form.telefono = limitDigits($event, PHONE_LENGTH)"
+              name="telefono"
+              inputmode="numeric"
+              [attr.maxlength]="PHONE_LENGTH"
+              required
+            />
+          </div>
+        </div>
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="tutor-email">Email</label>
+            <input id="tutor-email" type="email" class="form-control" [(ngModel)]="form.email" name="email" />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="tutor-parentesco">Parentesco</label>
+            <input id="tutor-parentesco" class="form-control" [(ngModel)]="form.parentesco" name="parentesco" />
+          </div>
+        </div>
+        <div class="rgfm-field">
+          <label class="rgfm-field__label" for="tutor-direccion">Dirección</label>
+          <input id="tutor-direccion" class="form-control" [(ngModel)]="form.direccion" name="direccion" />
+        </div>
+      </div>
+      <div class="form-modal__footer">
+        <button type="button" class="form-modal__btn-cancel" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="form-modal__btn-save btn-with-icon">
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+          Guardar
+        </button>
+      </div>
+    </form>
+  </app-form-modal>
+
+  <app-confirm-dialog
+    [open]="deleteDialogOpen()"
+    title="Eliminar tutor"
+    [message]="itemToDelete() ? deleteMessage(itemToDelete()!) : ''"
+    confirmLabel="Eliminar"
+    (confirmed)="confirmDelete()"
+    (closed)="closeDeleteDialog()"
+  />
+</app-page-shell>

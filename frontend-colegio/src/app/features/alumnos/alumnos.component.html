@@ -1,0 +1,114 @@
+<app-page-shell>
+  <section class="entity-page">
+    <div class="page-actions">
+      <button type="button" class="btn btn-rgfm-primary btn-sm btn-with-icon" (click)="openNew()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nuevo
+      </button>
+    </div>
+
+    <div class="entity-data">
+      <div class="data-panel">
+        <div class="data-table-wrap">
+          <table class="table data-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>DNI</th>
+                <th>F. Nacimiento</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of pagedItems(); track item.codigo ?? item.id) {
+                <tr>
+                  <td>{{ item.codigo || '—' }}</td>
+                  <td>{{ item.nombres }}</td>
+                  <td>{{ item.apellidos }}</td>
+                  <td>{{ item.dni }}</td>
+                  <td>{{ item.fechaNacimiento | date: 'dd/MM/yyyy' }}</td>
+                  <td class="col-actions">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(item)">Editar</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="openDeleteDialog(item)">Eliminar</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="empty-row" colspan="6">No hay alumnos registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <app-paginator
+        [page]="pagination.page()"
+        [size]="pagination.size()"
+        [totalElements]="pagination.totalElements()"
+        [totalPages]="pagination.totalPages()"
+        [first]="pagination.first()"
+        [last]="pagination.last()"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+  </section>
+
+  <app-form-modal
+    [open]="modalOpen()"
+    [title]="editId() ? 'Editar alumno' : 'Nuevo alumno'"
+    (closed)="closeModal()"
+  >
+    <form class="form-modal-form" (ngSubmit)="save()">
+      <div class="form-modal__group">
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="alumno-nombres">Nombres</label>
+            <input id="alumno-nombres" class="form-control" [(ngModel)]="form.nombres" name="nombres" required />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="alumno-apellidos">Apellidos</label>
+            <input id="alumno-apellidos" class="form-control" [(ngModel)]="form.apellidos" name="apellidos" required />
+          </div>
+        </div>
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="alumno-dni">DNI</label>
+            <input
+              id="alumno-dni"
+              class="form-control"
+              [ngModel]="form.dni"
+              (ngModelChange)="form.dni = limitDigits($event, DNI_LENGTH)"
+              name="dni"
+              inputmode="numeric"
+              [attr.maxlength]="DNI_LENGTH"
+              required
+            />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="alumno-fecha">F. Nacimiento</label>
+            <input id="alumno-fecha" type="date" class="form-control" [(ngModel)]="form.fechaNacimiento" name="fechaNacimiento" required />
+          </div>
+        </div>
+      </div>
+      <div class="form-modal__footer">
+        <button type="button" class="form-modal__btn-cancel" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="form-modal__btn-save btn-with-icon">
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+          Guardar
+        </button>
+      </div>
+    </form>
+  </app-form-modal>
+
+  <app-confirm-dialog
+    [open]="deleteDialogOpen()"
+    title="Eliminar alumno"
+    [message]="itemToDelete() ? deleteMessage(itemToDelete()!) : ''"
+    confirmLabel="Eliminar"
+    (confirmed)="confirmDelete()"
+    (closed)="closeDeleteDialog()"
+  />
+</app-page-shell>

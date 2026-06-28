@@ -1,0 +1,205 @@
+@use '../../styles/breakpoints' as bp;
+@use '../../styles/modal-shell' as modal;
+
+.form-modal-backdrop {
+  @include modal.modal-backdrop-base;
+  z-index: 1050;
+  background: var(--modal-form-backdrop);
+  animation: form-modal-fade-in 0.22s ease;
+}
+
+.form-modal {
+  @include modal.modal-surface-base;
+  width: min(640px, 100%);
+  max-height: min(90dvh, 720px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--modal-form-border);
+  border-radius: 16px;
+  background: var(--modal-form-bg);
+  box-shadow:
+    0 24px 48px rgb(16 42 67 / 18%),
+    0 8px 20px rgb(16 42 67 / 10%);
+  animation: form-modal-slide-in 0.24s var(--ease-out, ease);
+  overflow: hidden;
+
+  &--tall {
+    max-height: min(92dvh, 820px);
+    min-height: min(82dvh, 640px);
+
+    .form-modal__body {
+      min-height: 22rem;
+    }
+  }
+}
+
+.form-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.15rem 1.5rem;
+  background: var(--brand-gradient-vertical);
+}
+
+.form-modal__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.form-modal__close {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(255 255 255 / 82%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: rgb(255 255 255 / 14%);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+}
+
+.form-modal__body {
+  padding: 1.5rem 1.5rem 1.35rem;
+  overflow-y: auto;
+  background: #fff;
+}
+
+:host ::ng-deep .form-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+:host ::ng-deep .form-modal__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+:host ::ng-deep .form-modal__group-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-text-muted);
+}
+
+:host ::ng-deep .form-modal__row {
+  display: grid;
+  gap: 0.75rem;
+
+  &--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@include bp.down(bp.$bp-sm) {
+  :host ::ng-deep .form-modal__row--2,
+  :host ::ng-deep .form-modal__row--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+:host ::ng-deep .form-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.85rem;
+  padding-top: 1.1rem;
+  margin-top: 0.65rem;
+  border-top: 1px solid #eef2f7;
+}
+
+:host ::ng-deep .form-modal__btn-cancel {
+  min-height: 42px;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid #a8b8c8;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--brand-primary-dark);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #fff;
+  }
+}
+
+:host ::ng-deep .form-modal__btn-save {
+  min-width: 7rem;
+  min-height: 42px;
+  padding: 0.6rem 1.35rem;
+  border: none;
+  border-radius: 9px;
+  background: var(--brand-primary);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 10px var(--brand-shadow);
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--brand-primary-light);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px var(--brand-shadow-hover);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+@keyframes form-modal-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes form-modal-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

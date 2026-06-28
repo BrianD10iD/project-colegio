@@ -1,0 +1,61 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+import { AuthResponse, AuthUser, LoginRequest } from '../models/auth.model';
+import { AuthApiService } from './api.service';
+
+const TOKEN_KEY = 'colegio_token';
+const USER_KEY = 'colegio_user';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly router = inject(Router);
+  private readonly authApi = inject(AuthApiService);
+
+  readonly currentUser = signal<AuthUser | null>(this.loadUser());
+
+  login(credentials: LoginRequest): Observable<AuthResponse> {
+    return this.authApi.login(credentials).pipe(
+      tap((authResponse) => {
+        localStorage.setItem(TOKEN_KEY, authResponse.token);
+        const user: AuthUser = { username: authResponse.username, role: authResponse.role };
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        this.currentUser.set(user);
+      })
+    );
+  }
+
+  logout(): void {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    this.currentUser.set(null);
+    void this.router.navigate(['/login']);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  isAuthenticated(): boolean {
+    return !!this.getToken() && !!this.currentUser();
+  }
+
+  isAdmin(): boolean {
+    return this.currentUser()?.role === 'ADMIN';
+  }
+
+  private loadUser(): AuthUser | null {
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      return null;
+    }
+    const raw = localStorage.getItem(USER_KEY);
+    if (!raw) {
+      return null;
+    }
+    try {
+      return JSON.parse(raw) as AuthUser;
+    } catch {
+      return null;
+    }
+  }
+}

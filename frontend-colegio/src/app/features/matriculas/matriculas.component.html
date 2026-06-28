@@ -1,0 +1,150 @@
+<app-page-shell>
+  <section class="entity-page">
+    <div class="page-actions">
+      <button type="button" class="btn btn-rgfm-primary btn-sm btn-with-icon" (click)="openNew()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nuevo
+      </button>
+    </div>
+
+    <div class="entity-data">
+      <div class="data-panel">
+        <div class="data-table-wrap">
+          <table class="table data-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Alumno</th>
+                <th>DNI</th>
+                <th>Grado</th>
+                <th>Tutor</th>
+                <th>Año</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of pagedItems(); track m.codigo ?? m.id) {
+                <tr>
+                  <td>{{ m.codigo || '—' }}</td>
+                  <td>{{ m.alumno.nombres }} {{ m.alumno.apellidos }}</td>
+                  <td>{{ m.alumno.dni }}</td>
+                  <td>{{ m.grado.nombre }} - {{ m.grado.seccion }}</td>
+                  <td>{{ m.tutor.nombres }} {{ m.tutor.apellidos }}</td>
+                  <td>{{ m.anioEscolar }}</td>
+                  <td>{{ m.fechaMatricula | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ m.estado }}</td>
+                  <td class="col-actions">
+                    @if (m.estado === 'ACTIVA') {
+                      <button type="button" class="btn btn-sm btn-outline-danger" (click)="openAnularDialog(m)">Anular</button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="empty-row" colspan="9">No hay matrículas registradas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <app-paginator
+        [page]="pagination.page()"
+        [size]="pagination.size()"
+        [totalElements]="pagination.totalElements()"
+        [totalPages]="pagination.totalPages()"
+        [first]="pagination.first()"
+        [last]="pagination.last()"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+  </section>
+
+  <app-form-modal
+    [open]="modalOpen()"
+    title="Nueva matrícula"
+    size="tall"
+    (closed)="closeModal()"
+  >
+    <form class="form-modal-form" (ngSubmit)="save()">
+      <div class="form-modal__group">
+        <p class="form-modal__group-title">Datos del alumno</p>
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="mat-nombres">Nombres</label>
+            <input id="mat-nombres" class="form-control" [(ngModel)]="form.nombres" name="nombres" required />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="mat-apellidos">Apellidos</label>
+            <input id="mat-apellidos" class="form-control" [(ngModel)]="form.apellidos" name="apellidos" required />
+          </div>
+        </div>
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="mat-dni">DNI</label>
+            <input
+              id="mat-dni"
+              class="form-control"
+              [ngModel]="form.dni"
+              (ngModelChange)="form.dni = limitDigits($event, DNI_LENGTH)"
+              name="dni"
+              inputmode="numeric"
+              [attr.maxlength]="DNI_LENGTH"
+              required
+            />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="mat-fecha">F. Nacimiento</label>
+            <input id="mat-fecha" type="date" class="form-control" [(ngModel)]="form.fechaNacimiento" name="fechaNacimiento" required />
+          </div>
+        </div>
+      </div>
+      <div class="form-modal__group">
+        <p class="form-modal__group-title">Matrícula</p>
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="mat-grado">Grado</label>
+            <select id="mat-grado" class="form-select" [(ngModel)]="form.gradoId" name="gradoId" required>
+              <option [ngValue]="0" disabled>Seleccione grado</option>
+              @for (g of grados(); track g.codigo ?? g.id) {
+                <option [ngValue]="g.id">{{ g.nombre }} - {{ g.seccion }}</option>
+              }
+            </select>
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="mat-tutor">Tutor</label>
+            <select id="mat-tutor" class="form-select" [(ngModel)]="form.tutorId" name="tutorId" required>
+              <option [ngValue]="0" disabled>Seleccione tutor</option>
+              @for (t of tutores(); track t.codigo ?? t.id) {
+                <option [ngValue]="t.id">{{ t.nombres }} {{ t.apellidos }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="rgfm-field">
+          <label class="rgfm-field__label" for="mat-anio">Año escolar</label>
+          <input id="mat-anio" class="form-control" [(ngModel)]="form.anioEscolar" name="anioEscolar" required />
+        </div>
+      </div>
+      <div class="form-modal__footer">
+        <button type="button" class="form-modal__btn-cancel" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="form-modal__btn-save btn-with-icon">
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+          Registrar
+        </button>
+      </div>
+    </form>
+  </app-form-modal>
+
+  <app-confirm-dialog
+    [open]="anularDialogOpen()"
+    title="Anular matrícula"
+    [message]="itemToAnular() ? anularMessage(itemToAnular()!) : ''"
+    confirmLabel="Anular"
+    (confirmed)="confirmAnular()"
+    (closed)="closeAnularDialog()"
+  />
+</app-page-shell>

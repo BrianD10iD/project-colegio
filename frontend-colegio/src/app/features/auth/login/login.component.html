@@ -1,0 +1,91 @@
+<main id="contenido-principal" class="login-page">
+  @if (loading()) {
+    <app-loader [overlay]="true" overlayScope="viewport" message="Ingresando..." color="var(--brand-accent)" />
+  }
+
+  @if (toast.state(); as t) {
+    <div class="tg-alert-stack" aria-live="polite">
+      <app-tailgrids-alert
+        [variant]="t.variant"
+        [title]="t.title"
+        [message]="t.message"
+        (closed)="toast.dismiss()"
+      />
+    </div>
+  }
+
+  <div class="login-page__backdrop" aria-hidden="true">
+    <span class="login-page__orb login-page__orb--1"></span>
+    <span class="login-page__orb login-page__orb--2"></span>
+    <span class="login-page__orb login-page__orb--3"></span>
+  </div>
+
+  <div class="login-card-wrapper">
+    <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon">
+        <img src="favicon.svg" width="44" height="44" alt="Colegio Carl Sagan" class="brand-logo" />
+      </div>
+      <h1>Colegio Carl Sagan</h1>
+    </div>
+
+    <form (ngSubmit)="submit()" autocomplete="off">
+      <div class="rgfm-field mb-3">
+        <label class="rgfm-field__label" for="username">Usuario</label>
+        <div class="input-group">
+          <span class="input-group-text">
+            <svg class="login-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4 1 1 1 1z"/>
+            </svg>
+          </span>
+          <input
+            id="username"
+            type="text"
+            class="form-control"
+            [(ngModel)]="username"
+            name="username"
+            placeholder="Ingrese su usuario"
+            required
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+      </div>
+
+      <div class="rgfm-field mb-4">
+        <label class="rgfm-field__label" for="password">Contraseña</label>
+        <div class="input-group">
+          <span class="input-group-text">
+            <svg class="login-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2"/>
+            </svg>
+          </span>
+          <input
+            id="password"
+            type="password"
+            class="form-control"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Ingrese su contraseña"
+            required
+            autocomplete="new-password"
+          />
+        </div>
+      </div>
+
+      <div class="login-submit-row">
+        <button type="submit" class="btn btn-rgfm-primary login-submit btn-with-icon" [disabled]="loading()">
+          @if (loading()) {
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+            Ingresando...
+          } @else {
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+            Ingresar
+          }
+        </button>
+      </div>
+    </form>
+    </div>
+  </div>
+</main>

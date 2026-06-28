@@ -1,0 +1,12 @@
+.btn-with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+
+  i[class*='bi-'] {
+    font-size: 0.95em;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+}

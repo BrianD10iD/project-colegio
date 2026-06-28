@@ -1,0 +1,52 @@
+<aside
+  class="sidebar"
+  [class.sidebar--collapsed]="sidebar.collapsed()"
+  aria-label="Menú principal"
+>
+  <div class="sidebar-brand">
+    <div class="sidebar-brand__mark">
+      <img class="sidebar-brand__logo brand-logo brand-logo--sm" src="favicon.svg" width="28" height="28" alt="" aria-hidden="true" />
+    </div>
+    <div class="sidebar-brand__meta">
+      <span class="sidebar-brand__title">Colegio Carl Sagan</span>
+    </div>
+  </div>
+
+  <div class="sidebar-profile">
+    <div class="sidebar-profile__avatar-wrap">
+      <div class="avatar">
+        <i class="bi bi-person-fill" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="sidebar-profile__details">
+      <h2 class="profile-name">{{ userDisplayName() }}</h2>
+      <span class="profile-role">{{ userRole() }}</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Navegación">
+    @for (item of navItems(); track item.route) {
+      <a
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: false }"
+        (click)="onNavigate()"
+      >
+        <span class="nav-item__icon">
+          <i [ngClass]="['bi', item.icon]" aria-hidden="true"></i>
+        </span>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <button type="button" class="nav-item nav-logout" (click)="logout()">
+      <span class="nav-item__icon">
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      </span>
+      <span class="nav-label">Cerrar sesión</span>
+    </button>
+  </div>
+</aside>

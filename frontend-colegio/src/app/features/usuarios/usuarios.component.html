@@ -1,0 +1,122 @@
+<app-page-shell>
+  <section class="entity-page">
+    <div class="page-actions">
+      <button type="button" class="btn btn-rgfm-primary btn-sm btn-with-icon" (click)="openNew()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nuevo
+      </button>
+    </div>
+
+    <div class="entity-data">
+      <div class="data-panel">
+        <div class="data-table-wrap">
+          <table class="table data-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of pagedItems(); track u.codigo ?? u.id) {
+                <tr>
+                  <td>{{ u.codigo || '—' }}</td>
+                  <td>{{ u.nombres }}</td>
+                  <td>{{ u.apellidos }}</td>
+                  <td>{{ u.username }}</td>
+                  <td>{{ u.rol.nombre }}</td>
+                  <td class="col-actions">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(u)">Editar</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="openDeleteDialog(u)">Eliminar</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="empty-row" colspan="6">No hay usuarios registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <app-paginator
+        [page]="pagination.page()"
+        [size]="pagination.size()"
+        [totalElements]="pagination.totalElements()"
+        [totalPages]="pagination.totalPages()"
+        [first]="pagination.first()"
+        [last]="pagination.last()"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+  </section>
+
+  <app-form-modal
+    [open]="modalOpen()"
+    [title]="editId() ? 'Editar usuario' : 'Nuevo usuario'"
+    (closed)="closeModal()"
+  >
+    <form class="form-modal-form" (ngSubmit)="save()">
+      <div class="form-modal__group">
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="user-nombres">Nombres</label>
+            <input id="user-nombres" class="form-control" [(ngModel)]="form.nombres" name="nombres" required />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="user-apellidos">Apellidos</label>
+            <input id="user-apellidos" class="form-control" [(ngModel)]="form.apellidos" name="apellidos" required />
+          </div>
+        </div>
+        <div class="form-modal__row form-modal__row--2">
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="user-username">Usuario</label>
+            <input id="user-username" class="form-control" [(ngModel)]="form.username" name="username" required />
+          </div>
+          <div class="rgfm-field">
+            <label class="rgfm-field__label" for="user-password">Contraseña</label>
+            <input
+              id="user-password"
+              type="password"
+              class="form-control"
+              [(ngModel)]="form.password"
+              name="password"
+              [required]="!editId()"
+              [placeholder]="editId() ? 'Nueva clave (opcional)' : 'Contraseña'"
+            />
+          </div>
+        </div>
+        <div class="rgfm-field">
+          <label class="rgfm-field__label" for="user-rol">Rol</label>
+          <select id="user-rol" class="form-select" [(ngModel)]="form.rolId" name="rolId" required>
+            <option [ngValue]="0" disabled>Seleccione rol</option>
+            @for (r of roles(); track r.id) {
+              <option [ngValue]="r.id">{{ r.nombre }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="form-modal__footer">
+        <button type="button" class="form-modal__btn-cancel" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="form-modal__btn-save btn-with-icon">
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+          Guardar
+        </button>
+      </div>
+    </form>
+  </app-form-modal>
+
+  <app-confirm-dialog
+    [open]="deleteDialogOpen()"
+    title="Eliminar usuario"
+    [message]="itemToDelete() ? deleteMessage(itemToDelete()!) : ''"
+    confirmLabel="Eliminar"
+    (confirmed)="confirmDelete()"
+    (closed)="closeDeleteDialog()"
+  />
+</app-page-shell>

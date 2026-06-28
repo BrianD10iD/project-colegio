@@ -1,0 +1,233 @@
+@use '../../../shared/styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  min-height: 100dvh;
+  overflow-y: auto;
+}
+
+.login-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(1.5rem + var(--safe-top)) calc(1.5rem + var(--safe-right))
+    calc(1.5rem + var(--safe-bottom)) calc(1.5rem + var(--safe-left));
+  background: linear-gradient(
+    135deg,
+    var(--brand-primary-dark) 0%,
+    var(--brand-primary) 45%,
+    var(--brand-primary-light) 100%
+  );
+  position: relative;
+  overflow: hidden;
+}
+
+.login-page__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.login-page__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(0.5px);
+
+  &--1 {
+    width: 420px;
+    height: 420px;
+    top: -140px;
+    right: -100px;
+    background: rgb(110 181 255 / 14%);
+    animation: login-orb-float 14s ease-in-out infinite;
+  }
+
+  &--2 {
+    width: 320px;
+    height: 320px;
+    bottom: -90px;
+    left: -70px;
+    background: rgb(255 255 255 / 6%);
+    animation: login-orb-float 18s ease-in-out infinite reverse;
+  }
+
+  &--3 {
+    width: 180px;
+    height: 180px;
+    top: 42%;
+    left: 12%;
+    background: rgb(110 181 255 / 12%);
+    animation: login-orb-float 11s ease-in-out infinite 1.5s;
+  }
+}
+
+.login-card-wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  animation: login-card-float 5.5s ease-in-out infinite;
+}
+
+.login-card {
+  width: 100%;
+  background: #fff;
+  border-radius: 20px;
+  padding: 2.5rem 2.5rem;
+  border: 1px solid rgb(255 255 255 / 35%);
+  box-shadow:
+    0 28px 70px rgb(0 0 0 / 28%),
+    0 12px 28px var(--brand-focus-ring),
+    0 0 0 1px rgb(255 255 255 / 8%) inset;
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 1.75rem;
+
+  h1 {
+    margin: 0.75rem 0 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--brand-primary-dark);
+  }
+}
+
+.brand-icon {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+
+.login-card .rgfm-field .input-group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 100%;
+}
+
+.login-card .rgfm-field .input-group-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.login-card .rgfm-field .form-control {
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+
+.login-card .rgfm-field .login-icon {
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  color: var(--brand-primary);
+}
+
+.login-submit-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.login-submit {
+  width: auto;
+  min-width: 12.5rem;
+  min-height: 48px;
+  padding: 0.7rem 2.25rem;
+  font-size: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px var(--brand-shadow);
+  gap: 0.35rem;
+
+  .login-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 6px 18px var(--brand-shadow-hover);
+  }
+}
+
+@keyframes login-card-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes login-orb-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(8px, -14px) scale(1.04);
+  }
+}
+
+@include bp.down(bp.$bp-md) {
+  .login-card {
+    padding: 1.75rem 1.35rem;
+    border-radius: 16px;
+  }
+
+  .login-brand h1 {
+    font-size: 1.3rem;
+  }
+
+  .login-submit {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--touch-target-min, 48px);
+  }
+}
+
+@include bp.down(bp.$bp-sm) {
+  .login-page {
+    padding: calc(1rem + var(--safe-top)) 1rem calc(1rem + var(--safe-bottom));
+    align-items: center;
+  }
+
+  .login-card-wrapper {
+    animation: none;
+  }
+
+  .login-page__orb--1 {
+    width: 260px;
+    height: 260px;
+    top: -80px;
+    right: -60px;
+  }
+
+  .login-page__orb--2 {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card-wrapper,
+  .login-page__orb {
+    animation: none;
+  }
+}

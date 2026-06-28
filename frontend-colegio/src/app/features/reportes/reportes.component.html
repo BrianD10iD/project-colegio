@@ -1,0 +1,19 @@
+<app-page-shell>
+  <section class="entity-page reportes-page">
+    <div class="report-cards">
+      @for (card of cards; track card.tipo) {
+        <button type="button" class="report-card" (click)="download(card.tipo)">
+          <span class="report-card__icon" aria-hidden="true">
+            <i class="bi" [class]="card.icon"></i>
+          </span>
+          <span class="report-card__label">{{ card.label }}</span>
+          <span class="report-card__desc">{{ card.description }}</span>
+          <span class="report-card__action btn-with-icon">
+            <i class="bi bi-download" aria-hidden="true"></i>
+            Descargar Excel
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+</app-page-shell>
